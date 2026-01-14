@@ -1,0 +1,8 @@
+@ReactAppServer.Server_HostAddress = http://localhost:5244
+
+### 自我健康檢查
+GET {{ReactAppServer.Server_HostAddress}}/healthz
+
+### 天氣預報(通訊測試)
+GET {{ReactAppServer.Server_HostAddress}}/api/weatherforecast
+Accept: application/json
