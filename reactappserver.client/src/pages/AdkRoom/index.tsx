@@ -2,15 +2,15 @@ import { useState, useEffectEvent } from 'react'
 import { Container, Typography, Button, Box, TextField, Stack, LinearProgress } from '@mui/material'
 
 export default function AdkRoom() {
-  const [responseData, setResponseData] = useState<object | null>(null)
+  const [responseData, setResponseData] = useState<QueryResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [baseUrl, setBaseUrl] = useState<string>('http://127.0.0.1:8000')
-  const [userInput, setUserInput] = useState<string>('新北市現在時間？展示工作步驟。')
+  const [userInput, setUserInput] = useState<string>('現在時間？直接給答案。')
 
   const handleQueryAdk = useEffectEvent(async () => {
     try {
       const url = `${baseUrl}/query`
-      const request = {
+      const request: QueryRequest = {
         query: userInput
       };
 
