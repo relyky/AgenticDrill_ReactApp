@@ -1,31 +1,42 @@
 import { useState, useEffectEvent } from 'react'
-import { Container, Typography, Button, Box, TextField, Stack, LinearProgress } from '@mui/material'
+import { Container, Typography, Button, Box, TextField, LinearProgress, Toolbar, IconButton, List, ListItem, CircularProgress, OutlinedInput } from '@mui/material'
+
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SendIcon from '@mui/icons-material/Send';
+
+interface QueryResponse {
+  [key: string]: unknown;
+}
 
 export default function AdkRoom() {
   const [responseData, setResponseData] = useState<QueryResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
   const [baseUrl, setBaseUrl] = useState<string>('http://127.0.0.1:8000')
-  const [userInput, setUserInput] = useState<string>('現在時間？直接給答案。')
+  const [files, setFiles] = useState<File[]>([]);
 
-  const handleQueryAdk = useEffectEvent(async () => {
+  const handleSubmit = useEffectEvent(async (event: React.FormEvent<HTMLFormElement>) => {
     try {
+      event.preventDefault();
+
       const url = `${baseUrl}/query`
-      const request: QueryRequest = {
-        query: userInput
-      };
 
-      console.log('handleQueryAdk', { url, request });
+      console.log('handleSubmit', { url });
 
-      // call ADK query
       setLoading(true)
       setResponseData(null)
+
+      const formData = new FormData(event.currentTarget);
+      // 獲取 TextField 的文字 (name="prompt")
+      // 將本地狀態中的 files 逐一加入 FormData
+      files.forEach((file) => {
+        formData.append('files', file);
+      });
+
       const response = await fetch(url, {
         method: 'POST',
         mode: 'cors',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(request)
+        body: formData, // fetch 會自動處理 Boundary
       });
 
       // 檢查 HTTP 狀態
@@ -78,21 +89,74 @@ export default function AdkRoom() {
     }
   })
 
+  // 處理檔案選取
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setFiles([...files, ...Array.from(event.target.files)]);
+    }
+  };
+
+  // 移除特定檔案
+  const removeFile = (index: number) => {
+    setFiles(files.filter((_, i) => i !== index));
+  };
+
   return (
     <Container>
       <Typography variant='h3'>測試 Agent 通訊</Typography>
 
-      <Stack spacing={2}>
-        <TextField label='baseUrl' value={baseUrl} onChange={e => setBaseUrl(e.target.value)} />
-        <TextField label='userInput' value={userInput} onChange={e => setUserInput(e.target.value)} />
-        <Box>
-          <Button onClick={handleHealthz} loading={loading}>健康檢查</Button>
-          <Button onClick={handleQueryAdk} loading={loading}>Queyr</Button>
-        </Box>
+      <Toolbar disableGutters sx={{ mb: 2 }}>
+        <OutlinedInput placeholder='base url' size='small'
+          value={baseUrl} onChange={e => setBaseUrl(e.target.value)} />
+        <Button onClick={handleHealthz} loading={loading}>健康檢查</Button>
+      </Toolbar>
 
-        {loading && <LinearProgress />}
-      </Stack>
+      <form onSubmit={handleSubmit}>
+        {/* 文字提問區 */}
+        <TextField multiline rows={3} variant="outlined" fullWidth sx={{ mb: 2 }}
+          label="提問" name="userInput" defaultValue="現在時間？直接給答案。" required
+          disabled={loading}
+        />
 
+        {/* 檔案上傳按鈕 */}
+        <Button component="label" variant="outlined" sx={{ mb: 2 }}
+          startIcon={<CloudUploadIcon />}
+          disabled={loading}>
+          選擇附檔
+          <input type="file" hidden multiple onChange={handleFileChange} />
+        </Button>
+
+        {/* 待上傳檔案列表 */}
+        <List dense>
+          {files.map((file, index) => (
+            <ListItem
+              key={index}
+              secondaryAction={
+                <IconButton edge="end" onClick={() => removeFile(index)}>
+                  <DeleteIcon />
+                </IconButton>
+              }
+            >
+              <Typography variant="body2" noWrap sx={{ maxWidth: '80%' }}>
+                {file.name} ({(file.size / 1024).toFixed(1)} KB)
+              </Typography>
+            </ListItem>
+          ))}
+        </List>
+
+        {/* 送出按鈕 */}
+        <Button
+          fullWidth
+          type="submit"
+          variant="contained"
+          endIcon={loading ? <CircularProgress size={20} color="inherit" /> : <SendIcon />}
+          disabled={loading}
+        >
+          {loading ? '上傳中...' : '送出對話'}
+        </Button>
+      </form>
+
+      {loading && <LinearProgress />}
       <Box component="div" sx={{ whiteSpace: 'pre-wrap' }}>
         {JSON.stringify(responseData, null, 2)}
       </Box>
