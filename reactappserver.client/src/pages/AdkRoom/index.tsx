@@ -103,7 +103,7 @@ export default function AdkRoom() {
 
   return (
     <Container>
-      <Typography variant='h3'>測試 Agent 通訊</Typography>
+      <Typography variant='h4'>測試 Agent 提問</Typography>
 
       <Toolbar disableGutters sx={{ mb: 2 }}>
         <OutlinedInput placeholder='base url' size='small'
@@ -119,12 +119,15 @@ export default function AdkRoom() {
         />
 
         {/* 檔案上傳按鈕 */}
-        <Button component="label" variant="outlined" sx={{ mb: 2 }}
-          startIcon={<CloudUploadIcon />}
-          disabled={loading}>
-          選擇附檔
-          <input type="file" hidden multiple onChange={handleFileChange} />
-        </Button>
+        <Box display='flex' gap={2} alignItems='center'>
+          <Button component="label" variant="outlined"
+            startIcon={<CloudUploadIcon />}
+            disabled={loading}>
+            選擇附檔
+            <input type="file" hidden multiple onChange={handleFileChange} />
+          </Button>
+          <Box typography='body2' color='text.secondary'>註:只支援文字檔: csv,json,md(markdown)。</Box>
+        </Box>
 
         {/* 待上傳檔案列表 */}
         <List dense>
@@ -145,10 +148,7 @@ export default function AdkRoom() {
         </List>
 
         {/* 送出按鈕 */}
-        <Button
-          fullWidth
-          type="submit"
-          variant="contained"
+        <Button type="submit" variant="contained" fullWidth
           endIcon={loading ? <CircularProgress size={20} color="inherit" /> : <SendIcon />}
           disabled={loading}
         >
@@ -156,7 +156,8 @@ export default function AdkRoom() {
         </Button>
       </form>
 
-      {loading && <LinearProgress />}
+      {loading && <LinearProgress sx={{ my: 2 }} />}
+
       <Box component="div" sx={{ whiteSpace: 'pre-wrap' }}>
         {JSON.stringify(responseData, null, 2)}
       </Box>

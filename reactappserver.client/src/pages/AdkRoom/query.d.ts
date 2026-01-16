@@ -7,5 +7,6 @@ interface QueryResponse {
   session_id: string;
   usage?: object;
   total_cost_usd?: number;
+  error?: string;
   [key: string]: any;
 }
