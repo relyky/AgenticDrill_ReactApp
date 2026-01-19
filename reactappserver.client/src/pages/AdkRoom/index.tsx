@@ -126,7 +126,7 @@ export default function AdkRoom() {
             選擇附檔
             <input type="file" hidden multiple onChange={handleFileChange} />
           </Button>
-          <Box typography='body2' color='text.secondary'>註:只支援文字檔: csv,json,md(markdown)。</Box>
+          <Box typography='body2' color='text.secondary'>註:支援文字檔: csv,json,md,txt; 圖檔: .png, jpeg, .jpg, webp; 文件檔案: pdf。若檔案過大可能會無效。</Box>
         </Box>
 
         {/* 待上傳檔案列表 */}

@@ -39,7 +39,7 @@ export default function MainLayout() {
               },
             }}
           >
-            ADK Run
+            AI提問
           </Button>
           <Button
             color="inherit"
