@@ -1,11 +1,18 @@
 import { useState, useEffectEvent } from 'react'
-import { Container, Typography, Button, Box, TextField, LinearProgress, Toolbar, IconButton, List, ListItem, CircularProgress, OutlinedInput } from '@mui/material'
-
+import { Container, Typography, Button, Box, TextField, LinearProgress, Toolbar, IconButton, List, ListItem, CircularProgress, OutlinedInput, Paper } from '@mui/material'
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SendIcon from '@mui/icons-material/Send';
 
 interface QueryResponse {
+  responseText?: string;
+  session_id?: string;
+  usage?: object;
+  total_cost_use: number;
+  error?: string;
+
   [key: string]: unknown;
 }
 
@@ -14,6 +21,9 @@ export default function AdkRoom() {
   const [loading, setLoading] = useState<boolean>(false)
   const [baseUrl, setBaseUrl] = useState<string>('http://127.0.0.1:8000')
   const [files, setFiles] = useState<File[]>([]);
+
+  // 自 responseData 摘除 responseText 欄位。
+  const { responseText, ...responseRest } = responseData || {};
 
   const handleSubmit = useEffectEvent(async (event: React.FormEvent<HTMLFormElement>) => {
     try {
@@ -158,8 +168,14 @@ export default function AdkRoom() {
 
       {loading && <LinearProgress sx={{ my: 2 }} />}
 
+      <Paper variant="outlined" sx={{ p: 2, my: 2, borderLeft: 4, borderColor: 'primary.main' }}>
+        <Markdown remarkPlugins={[remarkGfm]} >
+          {responseText}
+        </Markdown>
+      </Paper>
+
       <Box component="div" sx={{ whiteSpace: 'pre-wrap' }}>
-        {JSON.stringify(responseData, null, 2)}
+        {JSON.stringify(responseRest, null, 2)}
       </Box>
 
     </Container>
