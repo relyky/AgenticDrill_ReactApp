@@ -1,4 +1,7 @@
-﻿import { RouterProvider } from 'react-router';
+﻿/**
+ * 設定 UI theme 資源與其他全域組態。
+ */
+import { RouterProvider } from 'react-router';
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from '@mui/material'
 import { zhTW } from '@mui/material/locale'
