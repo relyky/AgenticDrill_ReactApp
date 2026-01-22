@@ -5,8 +5,8 @@ interface QueryRequest {
 interface QueryResponse {
   responseText: string;
   session_id: string;
-  usage?: object;
+  total_tokens?: number;
   total_cost_usd?: number;
-  error?: string;
+  usage?: object;
   [key: string]: any;
 }

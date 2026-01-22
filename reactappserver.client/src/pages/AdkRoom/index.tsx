@@ -6,16 +6,6 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SendIcon from '@mui/icons-material/Send';
 
-interface QueryResponse {
-  responseText?: string;
-  session_id?: string;
-  usage?: object;
-  total_cost_use: number;
-  error?: string;
-
-  [key: string]: unknown;
-}
-
 export default function AdkRoom() {
   const [responseData, setResponseData] = useState<QueryResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
