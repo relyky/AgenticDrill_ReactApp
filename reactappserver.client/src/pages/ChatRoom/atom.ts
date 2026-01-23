@@ -1,8 +1,9 @@
 ﻿import { atom } from "jotai"
+import type { IChatInfo } from './useFormHand'
 
 interface ChatRoom_BizState {
   mode: 'Chatting' | 'Create' | 'Settings'
-  chatList: [] // ILiveAuctionItem[]
+  chatList: IChatInfo[] // ILiveAuctionItem[]
   selectedChat: object | null // ILiveAuctionItem | null
   currentStatus: object | null //  ILiveAuctionStatus | null
 }

@@ -5,7 +5,7 @@ import { chatRoomAtom } from './atom'
 import ChatView from './ChatView'
 import ChatCreateView from './ChatCreateView'
 import SettingsView from './SettingsView'
-import Sidebar from './SideBar'
+import Sidebar from './Sidebar'
 // icons
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
