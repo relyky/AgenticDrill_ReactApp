@@ -13,7 +13,19 @@ export interface IChatInfo {
   running_total_tokens: number   // integer
   running_total_cost_usd: number // float
   dialogue_turn: number          // integer
-  [key: string]: any
+  [key: string]: unknown
+}
+
+export interface IChatResponse {
+  responseText: string
+  conversation_no: number
+  total_tokens: number
+  total_cost_usd: number
+  running_total_tokens: number
+  running_total_cost_usd: number
+  dialogue_turn: number
+  usage?: object
+  [key: string]: unknown
 }
 
 export default function ChatRoom_Handler() {
@@ -101,8 +113,39 @@ export default function ChatRoom_Handler() {
     setter(s => ({ ...s, mode: 'Create', selectedChat: null }))
   }, [setter])
 
+  const chatSubmitAction = useEffectEvent(async (prevState: IChatResponse | null, formData: FormData) => {
+    try {
+      const conversationNo = formData.get('conversation_no') as string
+      const userInput = formData.get('user_input') as string
+      const url = `${baseUrl}/chat/${conversationNo}`
+
+      const response = await fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ user_input: userInput })
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        throw new Error(`HTTP ${response.status}: ${errorText}`)
+      }
+
+      const data: IChatResponse = await response.json()
+      console.info('chatSubmitAction 收到回應:', data)
+      return data
+
+    } catch (error) {
+      console.error('chat API 錯誤:', error)
+      alert(`錯誤: ${error instanceof Error ? error.message : '未知錯誤'}`)
+      return null
+    }
+  })
+
   // 回傳 handlers
   return useMemo(() =>
-    ({ handleQuery, handlePickChat, setCreateMode, chatCreateAction }),
-    [handleQuery, handlePickChat, setCreateMode, chatCreateAction]);
+    ({ handleQuery, handlePickChat, setCreateMode, chatCreateAction, chatSubmitAction }),
+    [handleQuery, handlePickChat, setCreateMode, chatCreateAction, chatSubmitAction]);
 }
