@@ -47,14 +47,13 @@ export default function ChatRoom() {
           }
         }}
       >
-        <Box sx={{ p: 2, display: 'flex', justifyContent: 'flex-end' }}>
+        <Box sx={{ p: 2, display: 'flex', alignItems:'center', justifyContent: 'space-around' }}>
+          <Typography variant='subtitle2'>線上會話清單</Typography>
           <IconButton onClick={() => setOpen(false)}>
             <ChevronLeftIcon />
           </IconButton>
         </Box>
-        <Box sx={{ p: 2 }}>
-          <Sidebar />
-        </Box>
+        <Sidebar />
       </Drawer>
 
       <Article open={open}>

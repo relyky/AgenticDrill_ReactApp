@@ -1,6 +1,9 @@
-﻿import { useState } from 'react'
+﻿import { useState, useMemo } from 'react'
 import type { FormEvent } from 'react'
 import { Box, Button, Container, OutlinedInput, Paper, Toolbar } from '@mui/material'
+import { useAtomValue } from 'jotai'
+import { chatRoomAtom } from './atom'
+import useFormHand from './useFormHand'
 
 interface ChatRequest {
   user_input: string
@@ -22,8 +25,11 @@ export default function ChatView() {
   const [responseData, setResponseData] = useState<ChatResponse | null>(null)
   const [inputText, setInputText] = useState<string>('我是John，我的興趣是寫程式尤其是 python。用一句話回應。')
   const [loading, setLoading] = useState<boolean>(false)
-  const [conversationNo, setConversationNo] = useState<number>(1)
+  // const [conversationNo, setConversationNo] = useState<number>(1)
   const [baseUrl] = useState<string>('http://127.0.0.1:8000')
+
+  const { selectedChat } = useAtomValue(chatRoomAtom)
+  const conversationNo = useMemo(() => selectedChat?.conversation_no ?? -1, [selectedChat])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

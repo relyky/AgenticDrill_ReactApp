@@ -48,6 +48,11 @@ export default function ChatRoom_Handler() {
     }
   })
 
+  const handlePickChat = useEffectEvent(async (chat: IChatInfo) => {
+    console.log('handlePickChat', { chat })
+    setter(s => ({ ...s, selectedChat: chat, mode: 'Chatting' }))
+  })
+
   const chatCreateAction = useEffectEvent(async (prevState: IChatInfo | null, formData: FormData) => {
     try {
       const url = `${baseUrl}/chat/create`
@@ -73,13 +78,17 @@ export default function ChatRoom_Handler() {
       }
 
       // 解析回應
-      const data: IChatInfo = await response.json()
+      const newChat: IChatInfo = await response.json()
 
-      // 並加入 chat list
-      setter(s => ({ ...s, chatList: [...s.chatList, data] }))
-      //await handleQuery()
+      // 並加入 chat list 並切換成 Chatting 模式
+      setter(s => ({
+        ...s,
+        chatList: [...s.chatList, newChat],
+        mode: 'Chatting',
+        selectedChat: newChat
+      }))
 
-      return data;
+      return newChat;
 
     } catch (error) {
       console.error('chat API 錯誤:', error)
@@ -88,8 +97,12 @@ export default function ChatRoom_Handler() {
     }
   })
 
+  const setCreateMode = useCallback(() => {
+    setter(s => ({ ...s, mode: 'Create', selectedChat: null }))
+  }, [setter])
+
   // 回傳 handlers
   return useMemo(() =>
-    ({ handleQuery, chatCreateAction }),
-    [handleQuery, chatCreateAction]);
+    ({ handleQuery, handlePickChat, setCreateMode, chatCreateAction }),
+    [handleQuery, handlePickChat, setCreateMode, chatCreateAction]);
 }

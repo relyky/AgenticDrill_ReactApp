@@ -3,8 +3,8 @@ import type { IChatInfo } from './useFormHand'
 
 interface ChatRoom_BizState {
   mode: 'Chatting' | 'Create' | 'Settings'
-  chatList: IChatInfo[] // ILiveAuctionItem[]
-  selectedChat: object | null // ILiveAuctionItem | null
+  chatList: IChatInfo[]
+  selectedChat: IChatInfo | null
   currentStatus: object | null //  ILiveAuctionStatus | null
 }
 
