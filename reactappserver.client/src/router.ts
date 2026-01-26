@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import MainLayout from './layout/MainLayout';
 import Home from './pages/home';
 import Weather from './pages/Weather';
+import WeatherSse from './pages/WeatherSse'
 import ChatRoom from './pages/ChatRoom';
 import AdkRoom from './pages/AdkRoom';
 
@@ -25,6 +26,10 @@ export const router = createBrowserRouter([
       {
         path: 'weather',
         Component: Weather,
+      },
+      {
+        path: 'weathersse',
+        Component: WeatherSse,
       },
     ],
   },

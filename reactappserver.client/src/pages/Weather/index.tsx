@@ -82,7 +82,10 @@ export default function Weather() {
   async function populateWeatherData() {
     setLoading(true);
     try {
-      const response = await fetch('api/weatherforecast');
+      const response = await fetch('api/Weather/QueryForecast', {
+        method: 'POST',
+      });
+
       if (response.ok) {
 
         // delay 1 second

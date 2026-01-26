@@ -65,6 +65,18 @@ export default function MainLayout() {
           >
             天氣預報
           </Button>
+          <Button
+            color="inherit"
+            component={NavLink}
+            to="/weathersse"
+            sx={{
+              '&.active': {
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              },
+            }}
+          >
+            天氣預報SSE
+          </Button>
           <IconButton
             color="inherit"
             onClick={toggleColorMode}
