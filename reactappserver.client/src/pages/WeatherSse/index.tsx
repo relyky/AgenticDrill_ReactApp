@@ -1,4 +1,4 @@
-import { useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import {
   Container,
   Typography,
@@ -14,6 +14,7 @@ import {
   Button,
 } from '@mui/material';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { Observable, finalize, map, scan } from 'rxjs';
 
 interface Forecast {
   date: string;
@@ -44,34 +45,54 @@ function parseDecodedValue(decodedValue: string): Forecast {
   return JSON.parse(jsonStr.trim());
 }
 
+// 將 ReadableStream 轉換為 Observable
+const fromReadableStream = <T,>(stream: ReadableStream<T>): Observable<T> => {
+  return new Observable((subscriber) => {
+    const reader = stream.getReader();
+
+    const read = async () => {
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            subscriber.complete();
+            break;
+          }
+          subscriber.next(value);
+        }
+      } catch (err) {
+        subscriber.error(err);
+      }
+    };
+
+    read();
+
+    return () => reader.cancel();
+  });
+};
+
 export default function WeatherSse() {
   const [forecasts, setForecasts] = useState<Forecast[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const startSse = useEffectEvent(async () => {
+  const startSse = () => {
     setForecasts([]);
     setLoading(true);
 
-    try {
-      const response = await fetch('/api/Weather/QueryForecastSSE', {
-        method: 'POST',
+    fetch('/api/Weather/QueryForecastSSE', { method: 'POST' })
+      .then((response) => {
+        const decoder = new TextDecoder();
+
+        fromReadableStream(response.body!)
+          .pipe(
+            map((chunk) => decoder.decode(chunk, { stream: true })),
+            map(parseDecodedValue),
+            scan<Forecast, Forecast[]>((acc, forecast) => [...acc, forecast], []),
+            finalize(() => setLoading(false))
+          )
+          .subscribe(setForecasts);
       });
-
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-
-      while (reader) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const decodedValue = decoder.decode(value, { stream: true });
-        const forecast = parseDecodedValue(decodedValue);
-        setForecasts((prev) => [...prev, forecast]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  });
+  };
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
