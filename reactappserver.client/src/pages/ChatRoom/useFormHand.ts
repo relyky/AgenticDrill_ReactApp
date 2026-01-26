@@ -1,6 +1,7 @@
 ﻿import { useMemo, useCallback, useEffectEvent } from 'react'
 import { useSetAtom, useAtomValue } from 'jotai'
 import { chatRoomAtom, chatRoomSettingsAtom } from './atom'
+import { useEventCallback } from '@mui/material'
 
 export interface IChatOptions {
   system_prompt: string
@@ -13,7 +14,13 @@ export interface IChatInfo {
   running_total_tokens: number   // integer
   running_total_cost_usd: number // float
   dialogue_turn: number          // integer
+  chatHistory: { query: IChatQuery, reply: IChatResponse }[]
   [key: string]: unknown
+}
+
+export interface IChatQuery {
+  conversation_no: number
+  user_input: string
 }
 
 export interface IChatResponse {
@@ -32,13 +39,15 @@ export default function ChatRoom_Handler() {
   const { baseUrl } = useAtomValue(chatRoomSettingsAtom)
   const setter = useSetAtom(chatRoomAtom)
 
+  /**
+   * 查詢對話清單
+   */
   const handleQuery = useEffectEvent(async () => {
     try {
       const url = `${baseUrl}/chat/sessions`
-      console.log('handleQuery', { url })
+      console.log('handleQuery', url)
 
       // setLoading(true)
-
       const response = await fetch(url)
 
       // 檢查 HTTP 狀態
@@ -49,23 +58,26 @@ export default function ChatRoom_Handler() {
 
       // 解析回應
       const data = await response.json()
-      console.info('收到回應:', data)
+      console.info('handleQuery response:', data)
       setter(s => ({ ...s, chatList: data }))
 
     } catch (error) {
-      console.error('chat API 錯誤:', error)
+      console.error('handleQuery EXCEPTION! ', error)
       alert(`錯誤: ${error instanceof Error ? error.message : '未知錯誤'}`)
     } finally {
       // setLoading(false)
     }
   })
 
+  /**
+   * 選取對話標的
+   */
   const handlePickChat = useEffectEvent(async (chat: IChatInfo) => {
     console.log('handlePickChat', { chat })
     setter(s => ({ ...s, selectedChat: chat, mode: 'Chatting' }))
   })
 
-  const chatCreateAction = useEffectEvent(async (prevState: IChatInfo | null, formData: FormData) => {
+  const chatCreateAction = useEffectEvent(async (prevState: IChatResponse | null, formData: FormData) => {
     try {
       const url = `${baseUrl}/chat/create`
 
@@ -89,10 +101,20 @@ export default function ChatRoom_Handler() {
         throw new Error(`HTTP ${response.status}: ${errorText}`)
       }
 
-      // 解析回應
+      // 解析回應: 新對話
       const newChat: IChatInfo = await response.json()
 
-      // 並加入 chat list 並切換成 Chatting 模式
+      // 送出第一次對話
+      const query: IChatQuery = {
+        conversation_no: newChat.conversation_no,
+        user_input: request.user_input
+      }
+      const reply: IChatResponse = await doChatQuery(query)
+
+      // 加入第一次對話紀錄
+      newChat.chatHistory = [{ query, reply }]
+
+      // SUCCESS: 加入 chat list 並切換成 Chatting 模式
       setter(s => ({
         ...s,
         chatList: [...s.chatList, newChat],
@@ -100,7 +122,8 @@ export default function ChatRoom_Handler() {
         selectedChat: newChat
       }))
 
-      return newChat;
+      console.info('chatCreateAction SUCCESS', { newChat, reply })
+      return reply;
 
     } catch (error) {
       console.error('chat API 錯誤:', error)
@@ -113,11 +136,9 @@ export default function ChatRoom_Handler() {
     setter(s => ({ ...s, mode: 'Create', selectedChat: null }))
   }, [setter])
 
-  const chatSubmitAction = useEffectEvent(async (prevState: IChatResponse | null, formData: FormData) => {
+  const doChatQuery = useEffectEvent(async (query: IChatQuery) => {
     try {
-      const conversationNo = formData.get('conversation_no') as string
-      const userInput = formData.get('user_input') as string
-      const url = `${baseUrl}/chat/${conversationNo}`
+      const url = `${baseUrl}/chat/${query.conversation_no}`
 
       const response = await fetch(url, {
         method: 'POST',
@@ -125,7 +146,7 @@ export default function ChatRoom_Handler() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ user_input: userInput })
+        body: JSON.stringify({ user_input: query.user_input })
       })
 
       if (!response.ok) {
@@ -133,10 +154,47 @@ export default function ChatRoom_Handler() {
         throw new Error(`HTTP ${response.status}: ${errorText}`)
       }
 
-      const data: IChatResponse = await response.json()
-      console.info('chatSubmitAction 收到回應:', data)
-      return data
+      const reply: IChatResponse = await response.json()
+      console.info('doChatQuery =>', { query, reply })
+      return reply
 
+    } catch (error) {
+      console.error('doChatQuery EXCEPTION!', error)
+      throw error
+    }
+  })
+
+  const chatSubmitAction = useEffectEvent(async (prevState: IChatResponse | null, formData: FormData) => {
+    try {
+      const conversation_no = formData.get('conversation_no') as unknown as number
+      const user_input = formData.get('user_input') as string
+      const url = `${baseUrl}/chat/${conversation_no}`
+
+      // 送出對話
+      const query: IChatQuery = { conversation_no, user_input }
+      const reply: IChatResponse = await doChatQuery(query)
+
+      // 加入對話紀錄
+      setter(s => {
+        const selectedChat = s.selectedChat
+        if (selectedChat != null) {
+
+          const newSelectedChat: IChatInfo = {
+            ...selectedChat,
+            chatHistory: [...(selectedChat.chatHistory ?? []), { query, reply }]
+          }
+
+          return {
+            ...s,
+            selectedChat: newSelectedChat
+          }
+        } else {
+          return s
+        }
+      })
+
+      console.info('chatSubmitAction 收到回應:', reply)
+      return reply
     } catch (error) {
       console.error('chat API 錯誤:', error)
       alert(`錯誤: ${error instanceof Error ? error.message : '未知錯誤'}`)

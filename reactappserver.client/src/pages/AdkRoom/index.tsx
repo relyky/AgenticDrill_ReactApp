@@ -78,11 +78,11 @@ export default function AdkRoom() {
 
       // 解析回應
       const data = await response.json();
-      console.info('收到回應:', data);
+      console.info('handleHealthz response:', data);
       setResponseData(data)
 
     } catch (error) {
-      console.error('query API 錯誤:', error);
+      console.error('handleHealthz EXCEPTION! ', error);
       alert(`錯誤: ${error instanceof Error ? error.message : '未知錯誤'}`);
     } finally {
       setLoading(false)

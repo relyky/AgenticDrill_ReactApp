@@ -5,14 +5,12 @@ interface ChatRoom_BizState {
   mode: 'Chatting' | 'Create' | 'Settings'
   chatList: IChatInfo[]
   selectedChat: IChatInfo | null
-  currentStatus: object | null //  ILiveAuctionStatus | null
 }
 
 const initialState: ChatRoom_BizState = {
   mode: 'Create',
   chatList: [],
-  selectedChat: null,
-  currentStatus: null,
+  selectedChat: null
 }
 
 export const chatRoomAtom = atom(initialState)

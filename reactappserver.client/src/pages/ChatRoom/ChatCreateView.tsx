@@ -24,11 +24,6 @@ export default function ChatCreateView() {
         </Toolbar>
 
       </Paper>
-
-      <Box component="div" sx={{ whiteSpace: 'pre-wrap' }}>
-        {JSON.stringify(state, null, 2)}
-      </Box>
-
     </form>
   );
 }

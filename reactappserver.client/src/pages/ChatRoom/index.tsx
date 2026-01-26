@@ -86,7 +86,8 @@ const Article = styled('article', {
   shouldForwardProp: (prop) => prop !== 'open',
 })<ArticleProps>(({ theme, open }) => ({
   flexGrow: 1,
-  padding: theme.spacing(3),
+  padding: theme.spacing(2),
+  overflow: 'auto',
   // 為了效能與型別安全，建議從 theme 中結構出 transitions
   transition: theme.transitions.create(['margin', 'width'], {
     easing: theme.transitions.easing.sharp,
